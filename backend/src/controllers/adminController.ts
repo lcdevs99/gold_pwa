@@ -10,13 +10,11 @@ export const getAllUsers = async (_req: Request, res: Response) => {
       return handleError(res, 404, 'Nenhum usuário encontrado');
     }
 
-    // Remover campo senha da resposta
     const safeUsers = users.map(user => {
-      const { senha, ...rest } = user.toJSON(); // Sequelize retorna instância, então usamos toJSON()
+      const { senha, ...rest } = user.toJSON();
       return rest;
     });
 
-    // Log da ação do admin
     await createLog(_req.user!.id, _req.user!.role, 'Admin listou todos os usuários');
 
     return res.json({ success: true, users: safeUsers });
@@ -40,15 +38,46 @@ export const updateUserStatus = async (req: Request, res: Response) => {
     user.status = status;
     await user.save();
 
-    // Registrar log da ação do admin
     await createLog(req.user!.id, req.user!.role, `Admin alterou status do usuário ${user.id} para ${status}`);
 
-    // Remover senha da resposta
     const { senha, ...safeUser } = user.toJSON();
-
     return res.json({ success: true, message: 'Status atualizado com sucesso', user: safeUser });
   } catch (error) {
     return handleError(res, 500, 'Erro interno ao atualizar status', error);
+  }
+};
+
+export const updateUserPermissions = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { permissoes } = req.body;
+
+    if (req.user!.role !== 'admin') {
+      return handleError(res, 403, 'Somente administradores podem alterar permissões');
+    }
+
+    if (!Array.isArray(permissoes)) {
+      return handleError(res, 422, 'Permissões inválidas. Envie um array de permissões.');
+    }
+
+    const validPermissoes = ['agendamento', 'logs'];
+    const invalid = permissoes.filter(p => !validPermissoes.includes(p));
+    if (invalid.length > 0) {
+      return handleError(res, 422, `Permissões inválidas: ${invalid.join(', ')}`);
+    }
+
+    const user = await findUserById(Number(id));
+    if (!user) return handleError(res, 404, 'Usuário não encontrado');
+
+    user.permissoes = permissoes;
+    await user.save();
+
+    await createLog(req.user!.id, req.user!.role, `Admin alterou permissões do usuário ${user.id} para [${permissoes.join(', ')}]`);
+
+    const { senha, ...safeUser } = user.toJSON();
+    return res.json({ success: true, message: 'Permissões atualizadas com sucesso', user: safeUser });
+  } catch (error) {
+    return handleError(res, 500, 'Erro interno ao atualizar permissões', error);
   }
 };
 
@@ -59,7 +88,6 @@ export const getLogs = async (req: Request, res: Response) => {
       return handleError(res, 404, 'Nenhum log encontrado');
     }
 
-    // Log da ação do admin
     await createLog(req.user!.id, req.user!.role, 'Admin visualizou todos os logs');
 
     return res.json({ success: true, logs });

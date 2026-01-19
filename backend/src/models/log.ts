@@ -1,5 +1,6 @@
 import { DataTypes, Model, Optional } from 'sequelize';
 import { sequelize } from '../config/database';
+import { User } from './user';
 
 interface LogAttributes {
   id: number;
@@ -17,6 +18,8 @@ export class Log extends Model<LogAttributes, LogCreationAttributes> implements 
   public role!: 'admin' | 'client';
   public action!: string;
   public timestamp!: Date;
+
+  public readonly User?: User;
 }
 
 Log.init(
@@ -46,5 +49,9 @@ Log.init(
   {
     sequelize,
     tableName: 'logs',
+    timestamps: false,
   }
 );
+
+Log.belongsTo(User, { foreignKey: 'userId', as: 'User' });
+User.hasMany(Log, { foreignKey: 'userId', as: 'Logs' });

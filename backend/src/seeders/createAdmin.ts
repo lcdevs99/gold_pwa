@@ -4,14 +4,11 @@ import { sequelize } from '../config/database';
 
 async function createAdmin() {
   try {
-    // Garante conexão com o banco
     await sequelize.authenticate();
     await sequelize.sync();
 
-    // Evita duplicar admin
     const existingAdmin = await User.findOne({ where: { email: 'admin@system.com' } });
     if (existingAdmin) {
-      console.log('⚠️ Admin já existe, nada foi criado.');
       return;
     }
 
@@ -32,9 +29,8 @@ async function createAdmin() {
       status: 'active',
     });
 
-    console.log('✅ Admin criado com sucesso!');
   } catch (err) {
-    console.error('❌ Erro ao criar admin:', err);
+    console.error(' Erro ao criar admin:', err);
   } finally {
     await sequelize.close();
   }

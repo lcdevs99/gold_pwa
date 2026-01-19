@@ -4,11 +4,12 @@ import { findUserById } from '../services/userService';
 import { findAppointmentsByUser, createAppointment } from '../services/appointmentService';
 import { findLogsByUser, createLog } from '../services/logService';
 
-// Perfil do cliente
 export const getProfile = async (req: Request, res: Response) => {
   try {
     const user = await findUserById(req.user!.id);
-    if (!user) return handleError(res, 404, 'Usuário não encontrado');
+    if (!user) {
+      return handleError(res, 404, 'Usuário não encontrado');
+    }
 
     await createLog(req.user!.id, req.user!.role, 'Cliente visualizou perfil');
 
@@ -18,7 +19,20 @@ export const getProfile = async (req: Request, res: Response) => {
   }
 };
 
-// Cliente busca seus próprios agendamentos
+export const updateProfile = async (req: Request, res: Response) => {
+  try {
+    const user = await findUserById(req.user!.id);
+    if (!user) return handleError(res, 404, 'Usuário não encontrado');
+
+    await user.update(req.body);
+    await createLog(req.user!.id, req.user!.role, 'Cliente atualizou perfil');
+
+    return res.json({ success: true, message: 'Perfil atualizado com sucesso', user });
+  } catch (error) {
+    return handleError(res, 500, 'Erro interno ao atualizar perfil', error);
+  }
+};
+
 export const getMyAppointments = async (req: Request, res: Response) => {
   try {
     const appointments = await findAppointmentsByUser(req.user!.id);
@@ -34,7 +48,6 @@ export const getMyAppointments = async (req: Request, res: Response) => {
   }
 };
 
-// 🚀 Cliente cria agendamento (apenas salaId, data e horário)
 export const createMyAppointment = async (req: Request, res: Response) => {
   try {
     const { salaId, data, horario } = req.body;
@@ -59,7 +72,6 @@ export const createMyAppointment = async (req: Request, res: Response) => {
   }
 };
 
-// Cliente busca seus próprios logs
 export const getMyLogs = async (req: Request, res: Response) => {
   try {
     const logs = await findLogsByUser(req.user!.id);

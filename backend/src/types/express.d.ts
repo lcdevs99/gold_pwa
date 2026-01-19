@@ -5,7 +5,7 @@ declare global {
     interface Request {
       user?: JwtPayload & {
         id: number;
-        role: 'admin' | 'client'; // restringe ao union type correto
+        role: 'admin' | 'client';
       };
     }
   }
