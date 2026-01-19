@@ -8,21 +8,36 @@ interface UserAttributes {
   email: string;
   senha: string;
   cep: string;
-  endereco: string;
-  numero: string;
+  endereco?: string;
+  numero?: string;
   complemento?: string;
-  bairro: string;
-  cidade: string;
-  estado: string;
+  bairro?: string;
+  cidade?: string;
+  estado?: string;
   role: 'admin' | 'client';
   status: 'active' | 'inactive';
   dataCadastro: Date;
-  createdAt?: Date;   // ✅ adicionar
-  updatedAt?: Date;   // ✅ adicionar
+  permissoes: string[];
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 interface UserCreationAttributes
-  extends Optional<UserAttributes, 'id' | 'status' | 'dataCadastro' | 'complemento' | 'createdAt' | 'updatedAt'> {}
+  extends Optional<
+    UserAttributes,
+    | 'id'
+    | 'status'
+    | 'dataCadastro'
+    | 'endereco'
+    | 'numero'
+    | 'complemento'
+    | 'bairro'
+    | 'cidade'
+    | 'estado'
+    | 'createdAt'
+    | 'updatedAt'
+    | 'permissoes'
+  > {}
 
 export class User extends Model<UserAttributes, UserCreationAttributes>
   implements UserAttributes {
@@ -32,17 +47,17 @@ export class User extends Model<UserAttributes, UserCreationAttributes>
   public email!: string;
   public senha!: string;
   public cep!: string;
-  public endereco!: string;
-  public numero!: string;
+  public endereco?: string;
+  public numero?: string;
   public complemento?: string;
-  public bairro!: string;
-  public cidade!: string;
-  public estado!: string;
+  public bairro?: string;
+  public cidade?: string;
+  public estado?: string;
   public role!: 'admin' | 'client';
   public status!: 'active' | 'inactive';
   public dataCadastro!: Date;
+  public permissoes!: string[];
 
-  // ✅ agora o TS reconhece
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
 }
@@ -77,11 +92,11 @@ User.init(
     },
     endereco: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     numero: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     complemento: {
       type: DataTypes.STRING,
@@ -89,15 +104,15 @@ User.init(
     },
     bairro: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     cidade: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     estado: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     role: {
       type: DataTypes.ENUM('admin', 'client'),
@@ -111,10 +126,15 @@ User.init(
       type: DataTypes.DATE,
       defaultValue: DataTypes.NOW,
     },
+    permissoes: {
+      type: DataTypes.JSON,
+      allowNull: false,
+      defaultValue: [],
+    },
   },
   {
     sequelize,
     tableName: 'users',
-    timestamps: true, // ✅ garante createdAt e updatedAt
+    timestamps: true,
   }
 );

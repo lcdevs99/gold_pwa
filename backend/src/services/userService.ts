@@ -1,7 +1,6 @@
 import { User } from '../models/user';
 
 export const createUser = async (data: any) => {
-  // ✅ Agora não rehasha, apenas salva o valor recebido
   return User.create(data);
 };
 

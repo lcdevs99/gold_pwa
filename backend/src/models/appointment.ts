@@ -1,23 +1,26 @@
 import { DataTypes, Model, Optional } from 'sequelize';
 import { sequelize } from '../config/database';
+import { User } from './user';
 
 interface AppointmentAttributes {
   id: number;
-  userId: number;        // cliente relacionado
-  createdBy: number;     // quem criou (sempre o cliente)
-  salaId: number;        // sala vinculada
-  data: Date;            // data do agendamento
-  horario: string;       // horário escolhido pelo cliente (HH:mm)
-  // Campos que só o admin define/ajusta
+  userId: number;
+  createdBy: number;
+  salaId: number;
+  data: Date;
+  horario: string;
   nomeSala?: string;
-  horarioSala?: string;  // intervalo ex: "12:00 - 18:00"
-  duracao?: number;      // duração da reunião em minutos
+  horarioSala?: string; 
+  duracao?: number;
   descricao?: string;
   status: 'pending' | 'confirmed' | 'cancelled';
 }
 
-interface AppointmentCreationAttributes extends Optional<AppointmentAttributes,
-  'id' | 'status' | 'nomeSala' | 'horarioSala' | 'duracao' | 'descricao'> {}
+interface AppointmentCreationAttributes
+  extends Optional<
+    AppointmentAttributes,
+    'id' | 'status' | 'nomeSala' | 'horarioSala' | 'duracao' | 'descricao'
+  > {}
 
 export class Appointment extends Model<AppointmentAttributes, AppointmentCreationAttributes>
   implements AppointmentAttributes {
@@ -87,3 +90,5 @@ Appointment.init(
     tableName: 'appointments',
   }
 );
+
+Appointment.belongsTo(User, { foreignKey: 'userId' });

@@ -8,7 +8,7 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
 
   try {
     const decoded = jwt.verify(token, env.JWT_SECRET) as any;
-    req.user = decoded; // aqui guardamos id e role
+    req.user = decoded;
     next();
   } catch {
     return res.status(401).json({ message: 'Token inválido' });
